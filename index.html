@@ -787,6 +787,169 @@
                 padding: 14px 16px;
             }
         }
+
+        /* ================= КНОПКА "ВНЕСТИ ДАННЫЕ" ================= */
+        .btn-fill-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-primary-hover) 100%);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn-fill-form:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-1px);
+        }
+
+        /* ================= МАКЕТ С БОКОВОЙ ПАНЕЛЬЮ ================= */
+        .app-layout {
+            display: flex;
+            align-items: flex-start;
+            gap: 24px;
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        .app-layout .dashboard {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .form-overlay {
+            display: none;
+        }
+
+        .form-panel {
+            width: 0;
+            flex: 0 0 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 24px;
+        }
+
+        .form-panel.open {
+            width: 480px;
+            flex: 0 0 480px;
+            opacity: 1;
+        }
+
+        .form-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .form-panel-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-panel-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--bg-hover);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .form-panel-close:hover {
+            background: var(--color-expense-light);
+            color: var(--color-expense);
+        }
+
+        .form-panel iframe {
+            width: 480px;
+            height: calc(100vh - 140px);
+            min-height: 640px;
+            border: none;
+            display: block;
+        }
+
+        /* На узких экранах панель превращается в полноэкранную выезжающую шторку */
+        @media (max-width: 1100px) {
+            .app-layout {
+                display: block;
+            }
+
+            .form-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, 0.45);
+                z-index: 998;
+                opacity: 0;
+                pointer-events: none;
+                transition: var(--transition-smooth);
+            }
+
+            .form-overlay.open {
+                display: block;
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .form-panel {
+                position: fixed;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                height: 100%;
+                width: 100%;
+                max-width: 480px;
+                border-radius: 0;
+                transform: translateX(100%);
+                opacity: 1;
+                z-index: 999;
+                flex: none;
+            }
+
+            .form-panel.open {
+                transform: translateX(0);
+                width: 100%;
+                max-width: 480px;
+            }
+
+            .form-panel iframe {
+                width: 100%;
+                height: calc(100% - 57px);
+                min-height: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .btn-fill-form .desktop-text {
+                display: none;
+            }
+            .btn-fill-form {
+                padding: 10px 12px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -819,6 +982,7 @@
         </div>
     </div>
 
+    <div class="app-layout">
     <div class="dashboard">
         <div class="header">
             <div class="brand">
@@ -849,6 +1013,11 @@
                         </svg>
                     </button>
                 </div>
+
+                <button id="openFormBtn" class="btn-fill-form" title="Внести данные">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                    <span class="desktop-text">Внести данные</span>
+                </button>
             </div>
         </div>
 
@@ -915,9 +1084,23 @@
         </div>
     </div>
 
+    <div class="form-panel" id="formPanel">
+        <div class="form-panel-header">
+            <h2>Внести данные</h2>
+            <button class="form-panel-close" id="closeFormBtn" title="Закрыть">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        </div>
+        <iframe id="formIframe" src="about:blank" title="Форма внесения данных"></iframe>
+    </div>
+    </div>
+
+    <div class="form-overlay" id="formOverlay"></div>
+
     <script>
         const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyeevuA1MTvQ09j-qcUWTPhArFe6k4Szilx6DB1kzEcnceA3ETJ1636AUpj8tRpldiZ8w/exec';
         const REFRESH_INTERVAL = 60000;
+        const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeT3L6WVqoteYWI55Kf1l-43MFCqhKT-yIx7aLaD5fYiDW3kA/viewform?embedded=true';
 
         const EXPENSE_CATEGORIES = [
             'Материал', 'Заливка', 'Установка', 'Доставка', 'Аренда', 'Зарплата', 
@@ -982,6 +1165,36 @@
 
             fetchAndRender();
             setInterval(fetchAndRender, REFRESH_INTERVAL);
+
+            // ================= ПАНЕЛЬ "ВНЕСТИ ДАННЫЕ" =================
+            const formPanel = document.getElementById('formPanel');
+            const formOverlay = document.getElementById('formOverlay');
+            const formIframe = document.getElementById('formIframe');
+            const openFormBtn = document.getElementById('openFormBtn');
+            const closeFormBtn = document.getElementById('closeFormBtn');
+            let formLoaded = false;
+
+            function openForm() {
+                if (!formLoaded) {
+                    formIframe.src = GOOGLE_FORM_URL;
+                    formLoaded = true;
+                }
+                formPanel.classList.add('open');
+                formOverlay.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeForm() {
+                formPanel.classList.remove('open');
+                formOverlay.classList.remove('open');
+                document.body.style.overflow = '';
+                // Обновляем данные на дашборде — вдруг только что заполнили форму
+                fetchAndRender();
+            }
+
+            openFormBtn.addEventListener('click', openForm);
+            closeFormBtn.addEventListener('click', closeForm);
+            formOverlay.addEventListener('click', closeForm);
         });
 
         function formatCurrency(num) {
